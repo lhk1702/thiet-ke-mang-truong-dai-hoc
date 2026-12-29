@@ -89,14 +89,13 @@ Mô hình được dựng trên Cisco Packet Tracer: [`lab/topotruonghoc.pkt`](l
 
 ```mermaid
 flowchart TB
-    NET(["Internet"]) --- RT["Router biên<br/>Cisco 2811"]
-    RT ---|"209.165.200.224/29"| FW["Firewall Cisco ASA 5506-X"]
-    FW ---|"VungSERVER<br/>192.168.2.0/24"| SRV["Cụm Server<br/>(Tòa A1 – Tầng 1)"]
-    FW ---|"INSIDE1<br/>1.1.1.0/24"| C1["Core Switch 01 (L3)<br/>HSRP Active"]
-    FW ---|"INSIDE2<br/>2.2.2.0/24"| C2["Core Switch 02 (L3)<br/>HSRP Standby"]
-    C1 --- ACC["Switch truy cập L2 theo tầng<br/>Tòa A1 · A2 · A3 · A4"]
+    NET(["Internet"]) --- RT["Router biên Cisco 2811"]
+    RT --- FW["Firewall Cisco ASA 5506-X<br/>OUTSIDE 209.165.200.224/29"]
+    FW --- SRV["Cụm Server – Tòa A1, Tầng 1<br/>VungSERVER 192.168.2.0/24"]
+    FW --- C1["Core Switch 01 (L3) – HSRP Active<br/>INSIDE1 1.1.1.0/24"]
+    FW --- C2["Core Switch 02 (L3) – HSRP Standby<br/>INSIDE2 2.2.2.0/24"]
+    C1 --- ACC["Switch truy cập L2 theo tầng – Tòa A1 · A2 · A3 · A4<br/>PC · Laptop · Máy in · AP · Camera IoT"]
     C2 --- ACC
-    ACC --- DEV["PC · Laptop · Máy in<br/>Access Point · Camera IoT"]
 ```
 
 ### Phân đoạn VLAN
@@ -252,45 +251,18 @@ flowchart LR
 
 ```mermaid
 flowchart TB
-    NET(["Net (Cloud)"])
-    ASA["ASAv"]
-    R1(("R1"))
-    R2(("R2"))
-    R3(("R3"))
-    NET ---|"e2/1"| R1
-    ASA ---|"Gi0/0 ↔ e2/2"| R1
-    R1 ---|"e2/0 ↔ e2/1"| R2
-    R1 ---|"e2/3 ↔ e2/0"| R3
+    NET(["Net (Cloud)"]) --- R1(("R1"))
+    ASA["ASAv"] ---|"Gi0/0 ↔ e2/2"| R1
+    R1 ---|"e2/0 ↔ e2/1"| R2(("R2"))
+    R1 ---|"e2/3 ↔ e2/0"| R3(("R3"))
     R2 ---|"e2/3 ↔ e2/1"| R3
-
-    subgraph A1["Tòa A1"]
-        S7["S7"] --- PC26["VPC26 · Hành chính"]
-        S7 --- PC12["VPC12 · Phòng họp"]
-        S7 --- PC27["VPC27 · Phòng chờ GV"]
-    end
-    subgraph A2["Tòa A2 – Giảng đường"]
-        S6["S6"] --- PC13["VPC13 · Tầng 1"]
-        S6 --- PC28["VPC28 · Tầng 2"]
-        S6 --- PC14["VPC14 · Tầng 3"]
-    end
-    subgraph A3["Tòa A3"]
-        S5["S5"] --- PC29["VPC29 · Thư viện"]
-        S4["S4"] --- PC30["VPC30 · Phòng máy"]
-    end
-    subgraph A4["Tòa A4"]
-        S1["S1"] --- PC15["VPC15 · Server"]
-        S2["S2"] --- PC16["VPC16 · Kỹ thuật"]
-        S3["S3"] --- PC21["VPC21 · Tuyển sinh"]
-        S3 --- PC35["VPC35 · Văn phòng đoàn"]
-    end
-
-    R2 ---|"e2/0"| S7
-    R2 ---|"e2/2"| S6
-    R3 ---|"fa0/0"| S5
-    R3 ---|"e2/2"| S4
-    R1 ---|"fa0/0"| S1
-    R3 ---|"e2/3"| S2
-    R3 ---|"fa1/0"| S3
+    R1 --- S1["S1 · Tòa A4, Tầng 1<br/>VPC15 Server"]
+    R2 --- S7["S7 · Tòa A1<br/>VPC26 Hành chính<br/>VPC12 Phòng họp<br/>VPC27 Phòng chờ GV"]
+    R2 --- S6["S6 · Tòa A2<br/>VPC13 · VPC28 · VPC14<br/>(Tầng 1 – 3)"]
+    R3 --- S5["S5 · Tòa A3<br/>VPC29 Thư viện"]
+    R3 --- S4["S4 · Tòa A3<br/>VPC30 Phòng máy"]
+    R3 --- S2["S2 · Tòa A4, Tầng 2<br/>VPC16 Kỹ thuật"]
+    R3 --- S3["S3 · Tòa A4<br/>VPC21 Tuyển sinh<br/>VPC35 Văn phòng đoàn"]
 ```
 
 ### Cấu hình giám sát
