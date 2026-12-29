@@ -1,0 +1,7 @@
+! Cau hinh SNMP tren Router/Switch Cisco (EVE-NG) de PRTG thu thap du lieu
+! (bao cao muc 4.4.1). 192.168.8.132 la dia chi may ao PRTG trong dai NAT cua lab.
+! Community "public" chi dung cho moi truong lab; moi truong that nen dung SNMPv3.
+!
+snmp-server community public RO
+snmp-server enable traps
+snmp-server host 192.168.8.132 version 2c public
